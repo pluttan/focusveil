@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "FocusVeil Browser Bridge",
+  "description": "Streams active browser domain usage to the FocusVeil desktop app.",
+  "version": "0.1.0",
+  "permissions": ["alarms", "tabs", "windows"],
+  "host_permissions": ["http://127.0.0.1:17654/*"],
+  "background": {
+    "service_worker": "service-worker.js"
+  },
+  "action": {
+    "default_title": "FocusVeil"
+  }
+}
