@@ -1,15 +1,9 @@
-![Header](header.png)
-
 <div align="center">
 
 # FocusVeil
 
 **macOS focus app: usage tracking, Pomodoro sessions, veil/block overlays, and ambient sound**
 
-[![License](https://img.shields.io/badge/license-MIT-2C2C2C?style=for-the-badge&labelColor=1E1E1E)](LICENSE)
-[![Tauri](https://img.shields.io/badge/Tauri_2-FFC131?style=for-the-badge&logo=tauri&labelColor=1E1E1E)](https://tauri.app)
-[![React](https://img.shields.io/badge/React_18-61DAFB?style=for-the-badge&logo=react&labelColor=1E1E1E)](https://react.dev)
-[![Rust](https://img.shields.io/badge/Rust-DEA584?style=for-the-badge&logo=rust&labelColor=1E1E1E)](https://www.rust-lang.org)
 
 </div>
 
@@ -30,6 +24,8 @@ Native macOS app that tracks active application usage, monitors browser domains,
 
 ## ■ Stack
 
+<div align="center">
+
 | Component | Technology |
 |-----------|-----------|
 | Runtime | Tauri 2 (Rust, `macos-private-api`) |
@@ -44,9 +40,34 @@ Native macOS app that tracks active application usage, monitors browser domains,
 | Styling | Catppuccin Mocha, lavender accent, glassmorphism |
 | Fonts | Montserrat Alternates |
 
+</div>
+
+## ■ How It Works
+
+```
+1. AppKit NSWorkspace detects the frontmost application; Quartz top-window sampling
+   enriches it with external window metadata (requires Screen Recording permission).
+2. The MV3 browser extension samples the active http/https tab every 15 s and POSTs
+   the hostname to the desktop app via the localhost bridge on 127.0.0.1:17654.
+3. During a focus session the Pomodoro timer applies per-profile block/veil/allow
+   rules to each tracked app and domain for both work and break phases.
+4. A separate accessory overlay daemon renders always-on-top transparent windows
+   (grayscale veil or full block) with per-window geometry sync over distracting apps.
+5. Usage events, session history, profiles, and rules are persisted locally in SQLite
+   (WAL mode) for daily/weekly/monthly/yearly analytics and timeline charts.
+6. The Swift App Intents extension integrates with macOS Focus: when a system Focus
+   activates, it sets the matching FocusVeil profile via the shared App Group.
+```
+
 ## ■ Screenshots
 
+<div align="center">
+
 ![Screenshot](screenshots/main.png)
+
+*Main application window showing focus session and usage tracking*
+
+</div>
 
 ## ■ Usage
 
