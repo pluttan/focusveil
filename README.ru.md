@@ -1,15 +1,9 @@
-![Header](header.png)
-
 <div align="center">
 
 # FocusVeil
 
 **macOS-приложение для фокусировки: отслеживание использования, сессии Pomodoro, оверлеи veil/block и фоновый звук**
 
-[![License](https://img.shields.io/badge/license-MIT-2C2C2C?style=for-the-badge&labelColor=1E1E1E)](LICENSE)
-[![Tauri](https://img.shields.io/badge/Tauri_2-FFC131?style=for-the-badge&logo=tauri&labelColor=1E1E1E)](https://tauri.app)
-[![React](https://img.shields.io/badge/React_18-61DAFB?style=for-the-badge&logo=react&labelColor=1E1E1E)](https://react.dev)
-[![Rust](https://img.shields.io/badge/Rust-DEA584?style=for-the-badge&logo=rust&labelColor=1E1E1E)](https://www.rust-lang.org)
 
 </div>
 
@@ -48,6 +42,25 @@
 
 </div>
 
+## ■ Как это работает
+
+```
+1. AppKit NSWorkspace определяет активное приложение на переднем плане; дискретизация
+   верхнего окна через Quartz дополняет данные внешними метаданными окна
+   (требуется разрешение Screen Recording).
+2. Расширение браузера MV3 опрашивает активную вкладку http/https каждые 15 с и
+   отправляет имя хоста в настольное приложение через мост на 127.0.0.1:17654.
+3. Во время сессии фокусировки Pomodoro-таймер применяет правила block/veil/allow
+   из профиля к каждому отслеживаемому приложению и домену в фазах работы и перерыва.
+4. Отдельный вспомогательный демон overlay отрисовывает всегда-поверх-остальных
+   прозрачные окна (серый veil или полная блокировка) с синхронизацией геометрии
+   поверх отвлекающих приложений.
+5. События использования, история сессий, профили и правила сохраняются локально в
+   SQLite (режим WAL) для аналитики по дням/неделям/месяцам/годам и временных графиков.
+6. Расширение Swift App Intents интегрируется с macOS Focus: при активации системного
+   Focus оно устанавливает соответствующий профиль FocusVeil через общий App Group.
+```
+
 ## ■ Скриншоты
 
 <div align="center">
@@ -58,7 +71,7 @@
 
 </div>
 
-## ■ Запуск
+## ■ Использование
 
 ```bash
 # Установка зависимостей
@@ -74,34 +87,34 @@ npm run dev
 npm run tauri:build
 ```
 
-### Browser Extension
+### Браузерное расширение
 
-1. Run the desktop app
-2. Open the Browser section
-3. Load the unpacked extension from `browser-extension/`
+1. Запустите настольное приложение
+2. Откройте раздел Browser
+3. Загрузите распакованное расширение из `browser-extension/`
 
-The extension samples the active `http`/`https` tab every 15s while the browser window is focused and POSTs the hostname to the desktop app.
+Расширение опрашивает активную вкладку `http`/`https` каждые 15 секунд, пока окно браузера в фокусе, и отправляет имя хоста в настольное приложение.
 
 ### Apple Focus Filter
 
-The Swift App Intents extension under `src-tauri/macos/FocusVeilFocusFilterExtension/` lets a macOS Focus activate a FocusVeil profile. Build and embed it with `scripts/build-focus-filter-extension.sh` and `scripts/embed-focus-filter-extension.sh`; profiles and state are exchanged through the `group.dev.focusveil.desktop` App Group.
+Расширение Swift App Intents в `src-tauri/macos/FocusVeilFocusFilterExtension/` позволяет macOS Focus активировать профиль FocusVeil. Собирается и встраивается через `scripts/build-focus-filter-extension.sh` и `scripts/embed-focus-filter-extension.sh`; профили и состояние передаются через App Group `group.dev.focusveil.desktop`.
 
-### macOS Permissions
+### Разрешения macOS
 
-Screen Recording is required for Quartz to expose external window metadata (`CGPreflightScreenCaptureAccess`). Accessibility (`AXIsProcessTrusted`) and Automation are surfaced in the UI for current and upcoming blocking features.
+Screen Recording необходим для того, чтобы Quartz мог получать метаданные внешних окон (`CGPreflightScreenCaptureAccess`). Accessibility (`AXIsProcessTrusted`) и Automation отображаются в интерфейсе для текущих и планируемых функций блокировки.
 
-## ■ Repository Structure
+## ■ Структура репозитория
 
 ```
-src/                          React frontend (App, sound engine, Tauri bridge, types)
-src-tauri/src/lib.rs          Tauri commands, SQLite, usage sampler, browser bridge, overlays
-src-tauri/src/bin/            focusveil-overlayd accessory overlay daemon
-src-tauri/macos/              Swift Apple Focus Filter App Intents extension
-browser-extension/            MV3 browser bridge (manifest + service worker)
-scripts/                      Build / embed scripts for the Focus Filter extension
-docs/                         Native overlay design notes and MVP roadmap
+src/                          React-фронтенд (App, звуковой движок, мост Tauri, типы)
+src-tauri/src/lib.rs          Команды Tauri, SQLite, сэмплер использования, мост браузера, оверлеи
+src-tauri/src/bin/            Вспомогательный демон оверлея focusveil-overlayd
+src-tauri/macos/              Расширение Swift Apple Focus Filter App Intents
+browser-extension/            Мост браузера MV3 (манифест + service worker)
+scripts/                      Скрипты сборки / встраивания расширения Focus Filter
+docs/                         Заметки по дизайну нативного оверлея и дорожная карта MVP
 ```
 
-## ■ License
+## ■ Лицензия
 
 MIT © [pluttan](https://github.com/pluttan)
